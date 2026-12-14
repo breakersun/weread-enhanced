@@ -1,6 +1,11 @@
 # 微信读书增强 WeRead Enhanced
 
-微信读书网页版增强脚本，提升阅读体验。
+微信读书网页版增强脚本，提升阅读体验（支持电子书与 PDF 模式）。
+
+[![一键安装](https://img.shields.io/badge/%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-Tampermonkey-00485B?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/breakersun/weread-enhanced/main/weread-enhanced.user.js)
+![Version](https://img.shields.io/badge/version-3.8.2-blue?style=for-the-badge)
+
+> 需要先安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/) 浏览器扩展，点击上方按钮即可直接安装或更新。
 
 ## 我的痛点
 
@@ -74,6 +79,7 @@
 
 | 原脚本 | 作者 | 链接 |
 |--------|------|------|
+| 微信读书增强 | [zhangyu0806](https://github.com/zhangyu0806) | [GitHub](https://github.com/zhangyu0806/weread-enhanced) |
 | 微信读书 | [Velens](https://greasyfork.org/zh-CN/users/894498-velens) | [Greasyfork](https://greasyfork.org/zh-CN/scripts/440339) |
 | 微信读书网页版标注笔记快捷键 | [Ernest Lee](https://greasyfork.org/zh-CN/users/1340338-ernest-lee) | [Greasyfork](https://greasyfork.org/zh-CN/scripts/497926) |
 
@@ -91,6 +97,11 @@
 - 数字键快速标注，告别繁琐点击
 - 注：1-5 和 Backspace 快捷键不建议修改
 
+### PDF 阅读增强（本 Fork 新增）
+
+- **自动隐藏顶栏与 PDF 页码栏** - 默认隐藏顶部栏与底部 PDF 页码悬浮条，小幅移动鼠标不打扰，大幅移动/晃动鼠标时自动显示，悬停或聚焦时常显，静止 2 秒后自动淡出（可在设置面板或 Tampermonkey 菜单中开关）
+- **宽列/满列 PDF 滚轮翻页修复** - 修复宽屏模式下 PDF 单页高度超过视口 2 倍时页码不更新、向下滚动后变空白页的问题
+
 ### 笔记同步（新增）
 
 - 支持 Flomo / get笔记（得到大脑）/ Notion / Obsidian / Webhook
@@ -99,10 +110,12 @@
 
 ## 安装
 
-1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 浏览器扩展
-2. 点击下方链接安装脚本：
+1. 安装 [Tampermonkey](https://www.tampermonkey.net/)（或 [Violentmonkey](https://violentmonkey.github.io/)）浏览器扩展
+2. 点击下方按钮一键安装脚本：
 
-**[直接安装](https://raw.githubusercontent.com/zhangyu0806/weread-enhanced/main/weread-enhanced.user.js)**
+[![一键安装](https://img.shields.io/badge/%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-Tampermonkey-00485B?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/breakersun/weread-enhanced/main/weread-enhanced.user.js)
+
+或手动打开 Raw 链接：`https://raw.githubusercontent.com/breakersun/weread-enhanced/main/weread-enhanced.user.js`
 
 ## 设置说明
 
@@ -153,4 +166,4 @@ MIT License
 
 ## 反馈
 
-如有问题或建议，欢迎提交 [Issue](https://github.com/zhangyu0806/weread-enhanced/issues)。
+如有问题或建议，欢迎提交 [Issue](https://github.com/breakersun/weread-enhanced/issues)。
