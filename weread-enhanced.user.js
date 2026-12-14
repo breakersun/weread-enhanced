@@ -2,11 +2,11 @@
 // @name         微信读书增强
 // @name:en      WeRead Enhanced
 // @icon         https://weread.qq.com/favicon.ico
-// @namespace    https://github.com/zhangyu0806/weread-enhanced
-// @version      3.7.1
-// @description  微信读书网页版增强：护眼背景色、宽屏模式、自动翻页、沉浸阅读、快捷键标注（1复制/2马克笔/3波浪线/4直线/5想法）、一键发送到Flomo/get笔记/Notion/Obsidian，get笔记支持每条/整本两种保存模式与知识库归类
-// @description:en WeRead web enhancement: eye-care background, wide mode, auto page turn, immersive reading, hotkeys for annotations, sync to Flomo/get笔记/Notion/Obsidian, get笔记 supports per-note/per-book modes and knowledge base
-// @author       zhangyu0806
+// @namespace    https://github.com/breakersun/weread-enhanced
+// @version      3.8.0
+// @description  微信读书网页版增强：护眼背景色、宽屏模式、自动翻页、沉浸阅读、自动隐藏顶栏与PDF页码栏、快捷键标注（1复制/2马克笔/3波浪线/4直线/5想法）、一键发送到Flomo/get笔记/Notion/Obsidian，get笔记支持每条/整本两种保存模式与知识库归类
+// @description:en WeRead web enhancement: eye-care background, wide mode, auto page turn, immersive reading, auto-hide top bar & PDF page bar, hotkeys for annotations, sync to Flomo/get笔记/Notion/Obsidian, get笔记 supports per-note/per-book modes and knowledge base
+// @author       breakersun
 // @match        https://weread.qq.com/web/reader/*
 // @license      MIT
 // @grant        GM_addStyle
@@ -16,8 +16,10 @@
 // @grant        GM_setClipboard
 // @grant        GM_xmlhttpRequest
 // @connect      *
-// @homepageURL  https://github.com/zhangyu0806/weread-enhanced
-// @supportURL   https://github.com/zhangyu0806/weread-enhanced/issues
+// @homepageURL  https://github.com/breakersun/weread-enhanced
+// @supportURL   https://github.com/breakersun/weread-enhanced/issues
+// @updateURL    https://raw.githubusercontent.com/breakersun/weread-enhanced/main/weread-enhanced.user.js
+// @downloadURL  https://raw.githubusercontent.com/breakersun/weread-enhanced/main/weread-enhanced.user.js
 // ==/UserScript==
 
 console.log('[微信读书增强] 脚本开始执行');
@@ -1679,4 +1681,4 @@ window.addEventListener('keydown', (e) => {
     }
 }, true);
 
-console.log('[微信读书增强] 已加载 v3.7.1');
+console.log('[微信读书增强] 已加载 v3.8.0');
