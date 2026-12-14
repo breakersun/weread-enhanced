@@ -3,7 +3,7 @@
 // @name:en      WeRead Enhanced
 // @icon         https://weread.qq.com/favicon.ico
 // @namespace    https://github.com/breakersun/weread-enhanced
-// @version      3.8.0
+// @version      3.8.1
 // @description  微信读书网页版增强：护眼背景色、宽屏模式、自动翻页、沉浸阅读、自动隐藏顶栏与PDF页码栏、快捷键标注（1复制/2马克笔/3波浪线/4直线/5想法）、一键发送到Flomo/get笔记/Notion/Obsidian，get笔记支持每条/整本两种保存模式与知识库归类
 // @description:en WeRead web enhancement: eye-care background, wide mode, auto page turn, immersive reading, auto-hide top bar & PDF page bar, hotkeys for annotations, sync to Flomo/get笔记/Notion/Obsidian, get笔记 supports per-note/per-book modes and knowledge base
 // @author       breakersun
@@ -202,6 +202,8 @@ let autoHideBarsTimer = null;
 let autoHideBarsInitialized = false;
 let autoHideLastX = null;
 let autoHideLastY = null;
+const AUTO_HIDE_REVEAL_DISTANCE = 180; // 大幅移动/晃动累计位移阈值（px）
+const AUTO_HIDE_REVEAL_WINDOW = 400;   // 累计位移的时间窗口（ms）
 
 function isBarHoveredOrFocused() {
     const hoverTargets = [
@@ -279,18 +281,40 @@ function applyAutoHideBars() {
             }
         `);
 
+        let moveAccum = 0;
+        let lastMoveTime = 0;
+
         document.addEventListener('mousemove', (e) => {
             if (!autoHideBars) return;
+            const now = Date.now();
             if (autoHideLastX === null || autoHideLastY === null) {
                 autoHideLastX = e.clientX;
                 autoHideLastY = e.clientY;
-                showAutoHideBars();
+                lastMoveTime = now;
                 return;
             }
             const dist = Math.hypot(e.clientX - autoHideLastX, e.clientY - autoHideLastY);
-            if (dist >= 2) {
-                autoHideLastX = e.clientX;
-                autoHideLastY = e.clientY;
+            autoHideLastX = e.clientX;
+            autoHideLastY = e.clientY;
+
+            const isVisible = document.documentElement.classList.contains('wr-bars-visible');
+            if (isVisible) {
+                if (dist >= 2) {
+                    scheduleHideBars();
+                }
+                moveAccum = 0;
+                lastMoveTime = now;
+                return;
+            }
+
+            if (now - lastMoveTime > AUTO_HIDE_REVEAL_WINDOW) {
+                moveAccum = 0;
+            }
+            moveAccum += dist;
+            lastMoveTime = now;
+
+            if (moveAccum >= AUTO_HIDE_REVEAL_DISTANCE) {
+                moveAccum = 0;
                 showAutoHideBars();
             }
         }, { passive: true });
@@ -1681,4 +1705,4 @@ window.addEventListener('keydown', (e) => {
     }
 }, true);
 
-console.log('[微信读书增强] 已加载 v3.8.0');
+console.log('[微信读书增强] 已加载 v3.8.1');
