@@ -3,7 +3,7 @@
 // @name:en      WeRead Enhanced
 // @icon         https://weread.qq.com/favicon.ico
 // @namespace    https://github.com/zhangyu0806/weread-enhanced
-// @version      3.7.0
+// @version      3.7.1
 // @description  微信读书网页版增强：护眼背景色、宽屏模式、自动翻页、沉浸阅读、快捷键标注（1复制/2马克笔/3波浪线/4直线/5想法）、一键发送到Flomo/get笔记/Notion/Obsidian，get笔记支持每条/整本两种保存模式与知识库归类
 // @description:en WeRead web enhancement: eye-care background, wide mode, auto page turn, immersive reading, hotkeys for annotations, sync to Flomo/get笔记/Notion/Obsidian, get笔记 supports per-note/per-book modes and knowledge base
 // @author       zhangyu0806
@@ -43,6 +43,8 @@ const widths = [
 let colorIndex = GM_getValue("colorIndex", 0);
 let widthIndex = GM_getValue("widthIndex", 2);
 let immersiveMode = GM_getValue("immersiveMode", false);
+let autoHideBars = GM_getValue("autoHideBars", true);
+let autoHideDelay = GM_getValue("autoHideDelay", 2000);
 let spacePageEnabled = GM_getValue("spacePageEnabled", true);
 let autoReadEnabled = GM_getValue("autoReadEnabled", false);
 let flomoTags = GM_getValue("flomoTags", "#书摘");
@@ -194,6 +196,118 @@ function applyImmersiveMode() {
     }
 }
 
+let autoHideBarsTimer = null;
+let autoHideBarsInitialized = false;
+let autoHideLastX = null;
+let autoHideLastY = null;
+
+function isBarHoveredOrFocused() {
+    const hoverTargets = [
+        document.querySelector('.readerTopBar'),
+        document.querySelector('.reader_pdf_tool_content') || document.querySelector('.reader_pdf_tool')
+    ];
+    const focusContainers = [
+        document.querySelector('.readerTopBar'),
+        document.querySelector('.reader_pdf_tool')
+    ];
+    const activeEl = document.activeElement;
+    for (const el of focusContainers) {
+        if (el && activeEl && el.contains(activeEl)) return true;
+    }
+    for (const el of hoverTargets) {
+        if (!el) continue;
+        if (el.matches(':hover')) return true;
+        if (autoHideLastX !== null && autoHideLastY !== null) {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 &&
+                autoHideLastX >= r.left && autoHideLastX <= r.right &&
+                autoHideLastY >= r.top && autoHideLastY <= r.bottom) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+function scheduleHideBars() {
+    if (autoHideBarsTimer) clearTimeout(autoHideBarsTimer);
+    if (!autoHideBars) return;
+    autoHideBarsTimer = setTimeout(() => {
+        if (!autoHideBars) return;
+        if (isBarHoveredOrFocused()) {
+            scheduleHideBars();
+            return;
+        }
+        document.documentElement.classList.remove('wr-bars-visible');
+    }, autoHideDelay);
+}
+
+function showAutoHideBars() {
+    if (!autoHideBars) return;
+    document.documentElement.classList.add('wr-bars-visible');
+    scheduleHideBars();
+}
+
+function setAutoHideBars(enabled) {
+    autoHideBars = !!enabled;
+    GM_setValue("autoHideBars", autoHideBars);
+    if (autoHideBars) {
+        document.documentElement.classList.add('wr-autohide-bars');
+        document.documentElement.classList.remove('wr-bars-visible');
+    } else {
+        if (autoHideBarsTimer) clearTimeout(autoHideBarsTimer);
+        document.documentElement.classList.remove('wr-autohide-bars', 'wr-bars-visible');
+    }
+}
+
+function applyAutoHideBars() {
+    if (!autoHideBarsInitialized) {
+        autoHideBarsInitialized = true;
+        GM_addStyle(`
+            html.wr-autohide-bars .readerTopBar,
+            html.wr-autohide-bars .reader_pdf_tool {
+                opacity: 0 !important;
+                pointer-events: none !important;
+                transition: opacity 0.25s ease !important;
+            }
+            html.wr-autohide-bars.wr-bars-visible .readerTopBar,
+            html.wr-autohide-bars.wr-bars-visible .reader_pdf_tool {
+                opacity: 1 !important;
+                pointer-events: auto !important;
+            }
+        `);
+
+        document.addEventListener('mousemove', (e) => {
+            if (!autoHideBars) return;
+            if (autoHideLastX === null || autoHideLastY === null) {
+                autoHideLastX = e.clientX;
+                autoHideLastY = e.clientY;
+                showAutoHideBars();
+                return;
+            }
+            const dist = Math.hypot(e.clientX - autoHideLastX, e.clientY - autoHideLastY);
+            if (dist >= 2) {
+                autoHideLastX = e.clientX;
+                autoHideLastY = e.clientY;
+                showAutoHideBars();
+            }
+        }, { passive: true });
+
+        document.addEventListener('focusout', () => {
+            if (autoHideBars && document.documentElement.classList.contains('wr-bars-visible')) {
+                scheduleHideBars();
+            }
+        }, true);
+    }
+
+    if (autoHideBars) {
+        document.documentElement.classList.add('wr-autohide-bars');
+        document.documentElement.classList.remove('wr-bars-visible');
+    } else {
+        document.documentElement.classList.remove('wr-autohide-bars', 'wr-bars-visible');
+    }
+}
+
 function nextPage() {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', keyCode: 39 }));
 }
@@ -298,6 +412,11 @@ GM_registerMenuCommand("自动阅读：" + (autoReadEnabled ? "开启" : "关闭
 GM_registerMenuCommand("阅读模式：" + (immersiveMode ? "沉浸式" : "默认"), () => {
     immersiveMode = !immersiveMode;
     GM_setValue("immersiveMode", immersiveMode);
+    location.reload();
+});
+
+GM_registerMenuCommand("自动隐藏顶栏与PDF页码栏：" + (autoHideBars ? "开启" : "关闭"), () => {
+    setAutoHideBars(!autoHideBars);
     location.reload();
 });
 
@@ -822,6 +941,9 @@ function createPanel() {
                     <span class="wr-hotkey-label">打开设置面板</span>
                     <span class="wr-hotkey-value" data-name="togglePanel">${formatHotkey(hotkeys.togglePanel)}</span>
                 </div>
+                <div class="wr-input-group" style="margin-top: 10px;">
+                    <label><input type="checkbox" id="wr-autohide-bars" ${autoHideBars ? 'checked' : ''} style="width:auto;margin-right:6px;"> 自动隐藏顶栏与 PDF 页码栏（晃动鼠标显示）</label>
+                </div>
             </div>
             <div class="wr-section">
                 <div class="wr-section-title">Flomo <a href="https://flomoapp.com/mine?source=incoming_webhook" target="_blank" class="wr-help-link">获取 API</a></div>
@@ -936,6 +1058,9 @@ function createPanel() {
         panelTriggerMode = e.target.value;
         GM_setValue("panelTriggerMode", panelTriggerMode);
         location.reload();
+    };
+    document.getElementById('wr-autohide-bars').onchange = (e) => {
+        setAutoHideBars(e.target.checked);
     };
 
     document.getElementById('wr-flomo-api').onchange = (e) => {
@@ -1062,6 +1187,7 @@ function togglePanel() {
 applyBackgroundColor();
 applyWidth();
 applyImmersiveMode();
+applyAutoHideBars();
 createPanel();
 
 if (autoReadEnabled) {
@@ -1553,4 +1679,4 @@ window.addEventListener('keydown', (e) => {
     }
 }, true);
 
-console.log('[微信读书增强] 已加载 v3.6.0');
+console.log('[微信读书增强] 已加载 v3.7.1');
